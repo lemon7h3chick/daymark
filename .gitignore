@@ -8,4 +8,5 @@ coverage/
 !.env.example
 .DS_Store
 npm-debug.log*
+*.tsbuildinfo
 

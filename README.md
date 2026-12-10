@@ -4,11 +4,11 @@ Daymark is a localhost demo with a Nuxt frontend and a NestJS API. It stores eac
 
 ## Requirements
 
-- Node.js 22 or newer and npm
+- Node.js 22.22.3 or newer and npm (the included `.nvmrc` selects Node 26)
 - A Google Cloud project with the Google Calendar API enabled
 - A Google OAuth web client for the local callback
 
-The current Nuxt installation guide requires Node.js 22 or newer. NestJS also supports the Node release used by this project. See the [Nuxt installation guide](https://nuxt.com/docs/getting-started/installation) and [NestJS first steps](https://docs.nestjs.com/first-steps).
+The current Nuxt installation guide requires Node.js 22 or newer. The Nest CLI requires Node.js 22.22.3 or newer on the 22.x line. See the [Nuxt installation guide](https://nuxt.com/docs/getting-started/installation) and [NestJS first steps](https://docs.nestjs.com/first-steps).
 
 ## Run locally
 
