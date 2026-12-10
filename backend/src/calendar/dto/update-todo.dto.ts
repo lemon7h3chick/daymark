@@ -1,9 +1,10 @@
-import { IsBoolean, IsDateString, IsOptional, IsString, Length, MaxLength } from 'class-validator'
+import { IsBoolean, IsDateString, IsOptional, IsString, Length, Matches, MaxLength } from 'class-validator'
 
 export class UpdateTodoDto {
   @IsOptional()
   @IsString()
   @Length(1, 120)
+  @Matches(/\S/, { message: 'title must contain a non-whitespace character.' })
   title?: string
 
   @IsOptional()
