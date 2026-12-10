@@ -73,11 +73,11 @@ export class CalendarService {
     try {
       const current = await calendar.events.get({ calendarId: 'primary', eventId: id })
       const currentEvent = current.data
+      this.requireDaymarkTodo(currentEvent)
       const patch: calendar_v3.Schema$Event = {
         extendedProperties: {
           private: {
             ...currentEvent.extendedProperties?.private,
-            daymarkTodo: 'true',
           },
         },
       }
@@ -104,7 +104,10 @@ export class CalendarService {
   async remove(request: Request, id: string) {
     const client = this.auth.getCalendarClient(request)
     try {
-      await google.calendar({ version: 'v3', auth: client }).events.delete({ calendarId: 'primary', eventId: id })
+      const calendar = google.calendar({ version: 'v3', auth: client })
+      const current = await calendar.events.get({ calendarId: 'primary', eventId: id })
+      this.requireDaymarkTodo(current.data)
+      await calendar.events.delete({ calendarId: 'primary', eventId: id })
       return { deleted: true, id }
     } catch (error) {
       this.rethrowGoogleError(error)
@@ -123,13 +126,24 @@ export class CalendarService {
     }
   }
 
+  private requireDaymarkTodo(event: calendar_v3.Schema$Event) {
+    if (event.extendedProperties?.private?.daymarkTodo !== 'true') {
+      throw new NotFoundException('That event is not a Daymark task.')
+    }
+  }
+
   private rethrowGoogleError(error: unknown): never {
     const status = typeof error === 'object' && error !== null && 'code' in error ? Number(error.code) : undefined
     if (status === 401 || status === 403) {
       throw new UnauthorizedException('Google Calendar access expired or was revoked. Reconnect your account and try again.')
     }
     if (status === 404) throw new NotFoundException('That calendar event could not be found.')
-    if (error instanceof BadRequestException) throw error
+    if (
+      error instanceof BadRequestException ||
+      error instanceof NotFoundException ||
+      error instanceof UnauthorizedException ||
+      error instanceof BadGatewayException
+    ) throw error
     throw new BadGatewayException('Google Calendar could not complete that request. Please try again.')
   }
 }
