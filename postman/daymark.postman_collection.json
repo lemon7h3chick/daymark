@@ -1,0 +1,229 @@
+{
+  "info": {
+    "_postman_id": "c91580e6-596c-4bc7-8a3f-9ea0a620f223",
+    "name": "Daymark — Todo Calendar and Public API Demo",
+    "description": "Requests for the local NestJS app and the JSONPlaceholder public sample API. JSONPlaceholder write responses are simulated and do not persist. Connect Google in the browser before sending Calendar requests, then set sessionCookie to the daymark.sid cookie value.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Local app — Google Calendar",
+      "description": "The browser OAuth redirect must be completed before requests other than status can access a user's events.",
+      "item": [
+        {
+          "name": "Connection status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/auth/status"
+          }
+        },
+        {
+          "name": "List Daymark tasks",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Cookie", "value": "daymark.sid={{sessionCookie}}", "type": "text" }],
+            "url": "{{baseUrl}}/todos"
+          }
+        },
+        {
+          "name": "Create Calendar task",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json", "type": "text" },
+              { "key": "Cookie", "value": "daymark.sid={{sessionCookie}}", "type": "text" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Prepare the project demo\",\n  \"dueAt\": \"2026-12-12T09:30:00.000Z\",\n  \"description\": \"Check the OAuth connection and Postman requests.\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/todos"
+          }
+        },
+        {
+          "name": "Update Calendar task",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json", "type": "text" },
+              { "key": "Cookie", "value": "daymark.sid={{sessionCookie}}", "type": "text" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Prepare the final project demo\",\n  \"completed\": true\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/todos/{{eventId}}"
+          }
+        },
+        {
+          "name": "Delete Calendar task",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Cookie", "value": "daymark.sid={{sessionCookie}}", "type": "text" }],
+            "url": "{{baseUrl}}/todos/{{eventId}}"
+          }
+        },
+        {
+          "name": "Disconnect Google session",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Cookie", "value": "daymark.sid={{sessionCookie}}", "type": "text" }],
+            "url": "{{baseUrl}}/auth/disconnect"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Local app — secondary API proxy",
+      "description": "These requests go through NestJS. Responses are wrapped with a data field and a note about simulated persistence.",
+      "item": [
+        {
+          "name": "List todos for user 1",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/demo/todos?userId=1" }
+        },
+        {
+          "name": "Read todo by ID",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/demo/todos/{{todoId}}" }
+        },
+        {
+          "name": "Create todo through proxy",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const result = pm.response.json();",
+                  "  if (result.data && result.data.id) pm.collectionVariables.set('todoId', result.data.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json", "type": "text" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": 1,\n  \"title\": \"Learn the Daymark API\",\n  \"completed\": false\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/demo/todos"
+          }
+        },
+        {
+          "name": "Replace todo through proxy",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json", "type": "text" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": 1,\n  \"title\": \"Practice a full update\",\n  \"completed\": false\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/demo/todos/{{todoId}}"
+          }
+        },
+        {
+          "name": "Partially update todo through proxy",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json", "type": "text" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"completed\": true\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/demo/todos/{{todoId}}"
+          }
+        },
+        {
+          "name": "Delete todo through proxy",
+          "request": { "method": "DELETE", "header": [], "url": "{{baseUrl}}/demo/todos/{{todoId}}" }
+        }
+      ]
+    },
+    {
+      "name": "JSONPlaceholder — direct public API requests",
+      "description": "The upstream API is a practice service. POST/PUT/PATCH/DELETE return simulated responses; refresh the list and the seed data remains unchanged.",
+      "item": [
+        {
+          "name": "List todos for user 1",
+          "request": { "method": "GET", "header": [], "url": "{{upstreamUrl}}/todos?userId=1" }
+        },
+        {
+          "name": "Read todo by ID",
+          "request": { "method": "GET", "header": [], "url": "{{upstreamUrl}}/todos/{{todoId}}" }
+        },
+        {
+          "name": "Create todo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const todo = pm.response.json();",
+                  "  if (todo.id) pm.collectionVariables.set('todoId', todo.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json", "type": "text" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": 1,\n  \"title\": \"Learn a public REST API\",\n  \"completed\": false\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{upstreamUrl}}/todos"
+          }
+        },
+        {
+          "name": "Replace todo",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json", "type": "text" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": 1,\n  \"title\": \"Practice a full update\",\n  \"completed\": false\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{upstreamUrl}}/todos/{{todoId}}"
+          }
+        },
+        {
+          "name": "Partially update todo",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json", "type": "text" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"completed\": true\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{upstreamUrl}}/todos/{{todoId}}"
+          }
+        },
+        {
+          "name": "Delete todo",
+          "request": { "method": "DELETE", "header": [], "url": "{{upstreamUrl}}/todos/{{todoId}}" }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3001/api", "type": "string" },
+    { "key": "upstreamUrl", "value": "https://jsonplaceholder.typicode.com", "type": "string" },
+    { "key": "sessionCookie", "value": "", "type": "string" },
+    { "key": "eventId", "value": "paste-a-calendar-event-id", "type": "string" },
+    { "key": "todoId", "value": "1", "type": "string" }
+  ]
+}
